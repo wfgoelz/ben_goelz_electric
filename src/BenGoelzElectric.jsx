@@ -1,49 +1,21 @@
-import React, { useMemo, useState } from "react";
+import React, { useState, useRef } from "react";
+import emailjs from "@emailjs/browser";
 import "./ben-goelz-electric.css";
 
-function buildMailto({ to, subject, body }) {
-  const params = new URLSearchParams({
-    subject,
-    body,
-  });
-  return `mailto:${to}?${params.toString()}`;
-}
-
 export default function BenGoelzElectric() {
+  const formRef = useRef();
   const [form, setForm] = useState({
     name: "",
     email: "",
     phone: "",
+    service_address: "",
     description: "",
   });
 
-  const canSend = form.name.trim() && form.email.trim() && form.description.trim();
+  const [isSending, setIsSending] = useState(false);
+  const [status, setStatus] = useState(null); // 'success' | 'error' | null
 
-  const mailtoHref = useMemo(() => {
-    const subject = "Electrical Project Inquiry — Ben Goelz Electric";
-    const body =
-      [
-        "Hello Ben,",
-        "",
-        "I’d like to inquire about an electrical project.",
-        "",
-        `Name: ${form.name || "[not provided]"}`,
-        `Email: ${form.email || "[not provided]"}`,
-        `Phone: ${form.phone || "[not provided]"}`,
-        "",
-        "Project description:",
-        form.description || "[not provided]",
-        "",
-        "Thank you,",
-        form.name || "[Your name]",
-      ].join("\n");
-
-    return buildMailto({
-      to: "ben@bengoelzelectric.com",
-      subject,
-      body,
-    });
-  }, [form]);
+  const canSend = form.name.trim() && form.email.trim() && form.service_address.trim() && form.description.trim() && !isSending;
 
   function onChange(e) {
     const { name, value } = e.target;
@@ -53,7 +25,32 @@ export default function BenGoelzElectric() {
   function onSubmit(e) {
     e.preventDefault();
     if (!canSend) return;
-    window.location.href = mailtoHref;
+
+    setIsSending(true);
+    setStatus(null);
+
+    // IMPORTANT: Replace these with your actual EmailJS credentials
+    // You can also use environment variables like import.meta.env.VITE_EMAILJS_SERVICE_ID
+    const SERVICE_ID = "service_o7a2iyr";
+    const TEMPLATE_ID = "template_7co14m6";
+    const PUBLIC_KEY = "vyYXW4PMr1hfjEPBa";
+
+    emailjs
+      .send(SERVICE_ID, TEMPLATE_ID, form, {
+        publicKey: PUBLIC_KEY,
+      })
+      .then(
+        () => {
+          setIsSending(false);
+          setStatus("success");
+          setForm({ name: "", email: "", phone: "", service_address: "", description: "" });
+        },
+        (error) => {
+          console.error("FAILED...", error.text);
+          setIsSending(false);
+          setStatus("error");
+        }
+      );
   }
 
   return (
@@ -64,7 +61,7 @@ export default function BenGoelzElectric() {
             <div className="bge-logo" aria-hidden="true">BG</div>
             <div>
               <div className="bge-title">Ben Goelz Electric</div>
-              <div className="bge-subtitle">Residential & Commercial • Boston, MA</div>
+              <div className="bge-subtitle">Residential & Commercial • in the greater Boston area</div>
             </div>
           </div>
 
@@ -79,7 +76,7 @@ export default function BenGoelzElectric() {
         <section className="bge-hero">
           <div className="bge-container bge-hero-grid">
             <div className="bge-hero-copy">
-              <h1>Reliable electrical work for homes and businesses in Boston.</h1>
+              <h1>Reliable electrical work for homes and businesses in the greater Boston area.</h1>
               <p>
                 From upgrades and troubleshooting to commercial installs, we focus on clean workmanship,
                 clear communication, and safe, code-compliant solutions.
@@ -87,9 +84,9 @@ export default function BenGoelzElectric() {
 
               <div className="bge-cta-row">
                 <a className="bge-btn bge-btn-primary" href="#contact">
-                  Request an estimate
+                  Request a call back
                 </a>
-                <a className="bge-btn bge-btn-secondary" href="mailto:ben@bengoelzelectric.com">
+                <a className="bge-btn bge-btn-secondary" href="mailto:wfgoelz@jamixtech.com">
                   Email us
                 </a>
                 <a className="bge-btn bge-btn-ghost" href="tel:+1XXXXXXXXXX">
@@ -98,9 +95,9 @@ export default function BenGoelzElectric() {
               </div>
 
               <ul className="bge-bullets" aria-label="Highlights">
-                <li>Residential: panels, lighting, remodels, service calls</li>
-                <li>Commercial: tenant fit-outs, troubleshooting, upgrades</li>
-                <li>Boston-area scheduling with responsive follow-up</li>
+                <li>Residential: panels, lighting, EV chargers, remodels, service calls</li>
+                <li>Commercial: troubleshooting, upgrades</li>
+                <li>Scheduling in the greater Boston area with responsive follow-up</li>
               </ul>
             </div>
 
@@ -109,13 +106,13 @@ export default function BenGoelzElectric() {
               <div className="bge-hero-card-body">
                 <div className="bge-kv">
                   <div className="bge-kv-label">Email</div>
-                  <a className="bge-kv-value" href="mailto:ben@bengoelzelectric.com">
-                    ben@bengoelzelectric.com
+                  <a className="bge-kv-value" href="mailto:wfgoelz@jamixtech.com">
+                    wfgoelz@jamixtech.com
                   </a>
                 </div>
                 <div className="bge-kv">
                   <div className="bge-kv-label">Location</div>
-                  <div className="bge-kv-value">Boston, MA</div>
+                  <div className="bge-kv-value">Quincy MA</div>
                 </div>
                 <p className="bge-note">
                   Use the form below to include a project description and open an email draft.
@@ -132,6 +129,7 @@ export default function BenGoelzElectric() {
               <article className="bge-card">
                 <h3>Residential</h3>
                 <ul>
+                  <li>Electric Vehicle Chargers</li>
                   <li>Lighting & ceiling fans</li>
                   <li>Outlet/switch upgrades</li>
                   <li>Panel upgrades & circuits</li>
@@ -142,7 +140,6 @@ export default function BenGoelzElectric() {
               <article className="bge-card">
                 <h3>Commercial</h3>
                 <ul>
-                  <li>Tenant build-outs</li>
                   <li>Lighting retrofits</li>
                   <li>Dedicated circuits & equipment</li>
                   <li>Diagnostics & service work</li>
@@ -152,6 +149,7 @@ export default function BenGoelzElectric() {
               <article className="bge-card">
                 <h3>Approach</h3>
                 <ul>
+                  <li>Licensed and Insured</li>
                   <li>Safety-first, code-compliant work</li>
                   <li>Clear scopes and expectations</li>
                   <li>Respect for your home/business</li>
@@ -169,7 +167,7 @@ export default function BenGoelzElectric() {
               Tell us what you’re working on. We’ll review and follow up as soon as possible.
             </p>
 
-            <form className="bge-form" onSubmit={onSubmit}>
+            <form className="bge-form" ref={formRef} onSubmit={onSubmit}>
               <div className="bge-grid">
                 <div className="bge-field">
                   <label htmlFor="name">Name *</label>
@@ -210,6 +208,19 @@ export default function BenGoelzElectric() {
                   />
                 </div>
 
+                <div className="bge-field">
+                  <label htmlFor="service_address">Service Address *</label>
+                  <input
+                    id="service_address"
+                    name="service_address"
+                    type="text"
+                    value={form.service_address}
+                    onChange={onChange}
+                    required
+                    placeholder="Street, City, Zip Code"
+                  />
+                </div>
+
                 <div className="bge-field bge-field-wide">
                   <label htmlFor="description">Project description *</label>
                   <textarea
@@ -226,15 +237,24 @@ export default function BenGoelzElectric() {
 
               <div className="bge-form-actions">
                 <button className="bge-btn bge-btn-primary" type="submit" disabled={!canSend}>
-                  Create email inquiry
+                  {isSending ? "Sending..." : "Send Inquiry"}
                 </button>
-                <a className="bge-btn bge-btn-secondary" href={mailtoHref} aria-disabled={!canSend}>
-                  Open email draft
-                </a>
               </div>
 
+              {status === "success" && (
+                <p className="bge-status-message success">
+                  Thank you! Your inquiry has been sent. We'll be in touch soon.
+                </p>
+              )}
+              {status === "error" && (
+                <p className="bge-status-message error">
+                  Oops! Something went wrong. Please try again or email us directly at{" "}
+                  <a href="mailto:wfgoelz@jamixtech.com">wfgoelz@jamixtech.com</a>.
+                </p>
+              )}
+
               <p className="bge-disclaimer">
-                This form opens your default email app with the details filled in (no info is stored on this website).
+                This form sends an inquiry using EmailJS. Your information is only used to respond to your request.
               </p>
             </form>
           </div>
@@ -243,9 +263,9 @@ export default function BenGoelzElectric() {
 
       <footer className="bge-footer">
         <div className="bge-container">
-          <div>© {new Date().getFullYear()} Ben Goelz Electric • Boston, MA</div>
+          <div>© {new Date().getFullYear()} Ben Goelz Electric • Quincy MA</div>
           <div className="bge-footer-links">
-            <a href="mailto:ben@bengoelzelectric.com">ben@bengoelzelectric.com</a>
+            <a href="mailto:wfgoelz@jamixtech.com">wfgoelz@jamixtech.com</a>
             <a href="#contact">Contact</a>
           </div>
         </div>
