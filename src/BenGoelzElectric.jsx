@@ -112,7 +112,7 @@ export default function BenGoelzElectric() {
                 </div>
                 <div className="bge-kv">
                   <div className="bge-kv-label">Location</div>
-                  <div className="bge-kv-value">Quincy MA</div>
+                  <div className="bge-kv-value">Boston MA</div>
                 </div>
                 <p className="bge-note">
                   Use the form below to include a project description and open an email draft.
