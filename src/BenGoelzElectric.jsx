@@ -132,7 +132,8 @@ export default function BenGoelzElectric() {
                   <li>Electric Vehicle Chargers</li>
                   <li>Lighting & ceiling fans</li>
                   <li>Outlet/switch upgrades</li>
-                  <li>Panel upgrades & circuits</li>
+                  <li>Panel upgrades and new circuits</li>
+                  <li>Upgrade old HVAC thermostats with remote control</li>
                   <li>Troubleshooting & repairs</li>
                 </ul>
               </article>
@@ -142,6 +143,7 @@ export default function BenGoelzElectric() {
                 <ul>
                   <li>Lighting retrofits</li>
                   <li>Dedicated circuits & equipment</li>
+                  <li>Upgrade old HVAC thermostats with remote control</li>
                   <li>Diagnostics & service work</li>
                 </ul>
               </article>
